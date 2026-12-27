@@ -1,6 +1,8 @@
 import base64
 import re
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from Crypto.PublicKey import RSA
 from Crypto.Cipher import PKCS1_v1_5
 
@@ -9,6 +11,18 @@ class FudanLogin:
         self.username = username
         self.password = password
         self.session = requests.Session()
+        self.session.mount(
+            "https://",
+            HTTPAdapter(
+                max_retries=Retry(
+                    total=3,
+                    connect=3,
+                    read=0,
+                    status=0,
+                    backoff_factor=1,
+                )
+            ),
+        )
         # 设置通用 headers
         self.session.headers.update(
             {
